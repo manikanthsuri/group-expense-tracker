@@ -8,6 +8,15 @@ const GUEST_PREFIX = 'guest:'
 // so the fund's own balance is what it still holds (or has overspent).
 export const FUND_ID = 'fund'
 
+// A "settle up" marker row. Everything created before the latest marker belongs
+// to an earlier, settled period and no longer counts. The table needs an amount
+// above zero, so the marker stores a token 0.01 that is never added up.
+export const SETTLE_ID = 'settle'
+
+export function isSettleMarker(expense) {
+  return expense.paidBy === SETTLE_ID
+}
+
 export function isContribution(expense) {
   return Array.isArray(expense.splitAmong)
     && expense.splitAmong.length === 1

@@ -3,7 +3,7 @@ import { defaultName } from './people.js'
 import { supabase } from './supabase.js'
 
 const TABLE = 'group_expenses'
-const COLUMNS = 'id, title, amount, paid_by, split_among, expense_date'
+const COLUMNS = 'id, title, amount, paid_by, split_among, expense_date, created_at'
 const MEMBER_NAMES = Object.fromEntries(GROUP_MEMBERS.map(({ email, name }) => [email, name]))
 
 // The readable name stored in the "name" column: who paid, e.g. "Suri",
@@ -21,6 +21,7 @@ function fromRow(row) {
     paidBy: row.paid_by,
     splitAmong: row.split_among,
     date: row.expense_date,
+    createdAt: row.created_at,
   }
 }
 
