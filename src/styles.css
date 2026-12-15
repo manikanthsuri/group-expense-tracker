@@ -135,7 +135,8 @@ table { width: 100%; border-collapse: collapse; text-align: left; white-space: n
 th { color: #9ba1ab; font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; padding: 12px 10px; border-bottom: 1px solid #eef0f2; }
 td { color: #727a87; font-size: 11px; padding: 14px 10px; border-bottom: 1px solid #f1f2f4; }
 tbody tr:last-child td { border-bottom: 0; }
-.expense-title { color: #303744; font-weight: 700; white-space: pre-line; }
+.expense-title { color: #303744; font-weight: 700; white-space: pre-line; min-width: 140px; max-width: 260px; }
+.split-cell { white-space: normal; min-width: 120px; max-width: 220px; line-height: 1.5; }
 .amount-cell { text-align: right; color: #303744; font-weight: 700; }
 .delete-button { border: 0; background: transparent; color: #b0b5bd; font-size: 20px; cursor: pointer; line-height: 1; }
 .delete-button:hover { color: #c35e50; }

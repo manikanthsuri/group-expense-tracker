@@ -29,6 +29,8 @@ import { isSupabaseConfigured, supabase, supabaseConfigMessage } from './lib/sup
 
 const MEMBER_IDS = GROUP_MEMBERS.map(({ email }) => email)
 const ADD_PERSON = '__add_person__'
+// Only this account can settle up (or undo a settle up).
+const SETTLE_ADMIN_ID = 'suri@group-expense.local'
 
 // An expense paid out of the group fund (not money going into it).
 function isFundPaid(expense) {
@@ -44,7 +46,7 @@ function formatINR(value) {
 }
 
 function formatDate(date) {
-  return new Date(`${date}T00:00:00`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+  return new Date(`${date}T00:00:00`).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' })
 }
 
 function balanceStatus(balancePaise) {
@@ -158,6 +160,7 @@ function CollapsiblePanel({ className = '', eyebrow, title, extra, children, def
 function TrackerApp({ session }) {
   const userId = session.user.id
   const signedInId = MEMBER_IDS.includes(session.user.email) ? session.user.email : null
+  const canSettle = signedInId === SETTLE_ADMIN_ID
   const [names, setNames] = useState(() => loadNames(userId))
   const [allRows, setAllRows] = useState([])
   const [showSettled, setShowSettled] = useState(false)
@@ -338,6 +341,7 @@ function TrackerApp({ session }) {
   }
 
   async function settleUp() {
+    if (!canSettle) return
     const lines = [
       'Settle up and start fresh?',
       settlements.length ? 'Make sure these payments are done first:' : 'Everyone is already settled.',
@@ -641,7 +645,7 @@ function TrackerApp({ session }) {
                 ) : (
                   <p className="settled-message">{expenses.length ? 'Everyone is settled up.' : 'Add an expense to see settlements.'}</p>
                 )}
-                {expenses.length > 0 && (
+                {canSettle && expenses.length > 0 && (
                   <button className="settle-button" type="button" onClick={settleUp}>Settle up &amp; start fresh</button>
                 )}
                 {lastSettle && (
@@ -731,12 +735,12 @@ function TrackerApp({ session }) {
                     {visibleExpenses.map((expense) => isSettleMarker(expense) ? (
                       <tr key={expense.id} className="settle-marker-row">
                         <td colSpan={5}>── Settled up on {formatDate(expense.date)} ──</td>
-                        <td><button className="delete-button" type="button" onClick={() => deleteExpense(expense)} aria-label="Undo settle up">×</button></td>
+                        <td>{canSettle && <button className="delete-button" type="button" onClick={() => deleteExpense(expense)} aria-label="Undo settle up">×</button>}</td>
                       </tr>
                     ) : (
                       <tr key={expense.id} className={isCurrent(expense) ? '' : 'settled-row'}>
                         <td className="expense-title">{expense.title}</td>
-                        <td>{splitLabel(expense)}</td>
+                        <td className="split-cell">{splitLabel(expense)}</td>
                         <td>{nameOf(expense.paidBy)}</td>
                         <td>{formatDate(expense.date)}</td>
                         <td className="amount-cell">{formatINR(expense.amount)}</td>
